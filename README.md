@@ -11,7 +11,7 @@ Posts to https://t.me/learnproupsc:
 2. In **Settings > Secrets and variables > Actions**, add the secret `TELEGRAM_BOT_TOKEN`.
    Never put the token in a file.
 3. In **Actions > Telegram bot > Run workflow**, choose `test`.
-4. When the test arrives, turn on the timer in `.github/workflows/bot.yml`.
+4. The timer in `.github/workflows/bot.yml` then checks twice an hour.
 
 ## Scheduled posts
 

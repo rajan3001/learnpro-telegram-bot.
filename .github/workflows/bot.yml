@@ -11,9 +11,8 @@ on:
       message:
         description: "Text of the test message"
         default: "Test post from the Learnpro bot."
-  # The timer is off until a test post has worked. To turn it on, remove the # marks:
-  # schedule:
-  #   - cron: "7,37 * * * *"
+  schedule:
+    - cron: "7,37 * * * *"
 
 permissions:
   contents: write
