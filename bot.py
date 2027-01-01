@@ -6,6 +6,7 @@ Uses only the Python standard library.
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -101,9 +102,20 @@ def save(state):
     STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
 
+def read_feed():
+    """Read the YouTube feed, which sometimes fails briefly; try a few times."""
+    for wait in (5, 15, 30, None):
+        try:
+            with urllib.request.urlopen(FEED, timeout=30) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError):
+            if wait is None:
+                raise
+            time.sleep(wait)
+
+
 def run_videos(state):
-    with urllib.request.urlopen(FEED, timeout=30) as response:
-        root = ET.fromstring(response.read())
+    root = ET.fromstring(read_feed())
     videos = [
         (e.findtext("yt:videoId", "", NS), e.findtext("a:title", "", NS))
         for e in root.findall("a:entry", NS)
