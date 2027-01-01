@@ -1,0 +1,48 @@
+name: Telegram bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test sends one message; run checks videos and scheduled posts"
+        type: choice
+        options: [test, run]
+        default: test
+      message:
+        description: "Text of the test message"
+        default: "Test post from the Learnpro bot."
+  # The timer is off until a test post has worked. To turn it on, remove the # marks:
+  # schedule:
+  #   - cron: "7,37 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-bot
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Post to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@learnproupsc"
+          YOUTUBE_CHANNEL_ID: UC2RHauEVFlkX96IWybCFN6g
+          MODE: ${{ inputs.mode || 'run' }}
+          TEST_MESSAGE: ${{ inputs.message }}
+        run: python3 bot.py
+      - name: Remember what was posted
+        if: always()
+        run: |
+          [ -f state.json ] || exit 0
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update posting record"
+          git pull --rebase
+          git push
